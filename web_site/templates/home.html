@@ -7,11 +7,18 @@
   <p>{{ subtitle }}</p>
   {% if demo %}<span class="note">Conteúdo fictício · demonstração somente leitura</span>{% endif %}
 </section>
-{% if active == 'home' %}
-<section class="explore" aria-label="Explorar o editorial">
-  <a href="{% url 'articles' %}"><span class="eyebrow">01 / ACERVO</span><strong>Todos os artigos →</strong><span>Leituras e busca por assunto</span></a>
-  <a href="{% url 'categories' %}"><span class="eyebrow">02 / TEMAS</span><strong>Categorias →</strong><span>Engenharia, qualidade e produto</span></a>
-  <a href="{% url 'archive' %}"><span class="eyebrow">03 / TEMPO</span><strong>Arquivo →</strong><span>Publicações por mês e ano</span></a>
+{% if active == 'home' and not query and not category and page.number == 1 and posts %}
+<section class="frontpage" aria-label="Destaques desta edição">
+  {% with lead=posts.0 %}
+  <article class="feature">
+    <div class="feature-art" aria-hidden="true"><span class="feature-number">01</span><span class="art-line"></span><span class="art-swatch"></span><span class="art-text">CONHECIMENTO<br>EM CONSTRUÇÃO</span></div>
+    <div class="feature-copy"><p class="eyebrow">EM DESTAQUE / {{ lead.category }}</p><h2><a href="{% url 'detail' lead.pk %}">{{ lead.title }}</a></h2><p>{{ lead.resumo }}</p><div class="feature-bottom"><time datetime="{{ lead.created_at|date:'Y-m-d' }}">{{ lead.created_at|date:'d/m/Y' }}</time><a href="{% url 'detail' lead.pk %}">Leia a matéria →</a></div></div>
+  </article>{% endwith %}
+  <aside class="issue-index"><p class="eyebrow">ÍNDICE DA EDIÇÃO</p><h2>O que <br>explorar.</h2><ol>
+      {% for item in categories %}<li><a href="{% url 'category_detail' item.category %}">{{ item.category }} <span>{{ item.total|stringformat:"02d" }}</span></a></li>{% endfor %}
+      <li><a href="{% url 'archive' %}">Arquivo <span>→</span></a></li>
+    </ol><a class="issue-link" href="{% url 'articles' %}">Acesse o acervo completo →</a>
+  </aside>
 </section>
 {% endif %}
 <section aria-labelledby="articles">
@@ -22,7 +29,7 @@
     <button type="submit">Filtrar</button>
   </form></div>
   <p class="result-count">{{ page.paginator.count }} {% if page.paginator.count == 1 %}publicação encontrada{% else %}publicações encontradas{% endif %}{% if query or category %} · <a href="{{ clear_url }}">Limpar filtros</a>{% endif %}</p>
-  <div class="grid">{% for post in posts %}{% include "article_card.html" %}{% empty %}<p class="empty">Nenhum artigo encontrado. <a href="{{ clear_url }}">Limpar filtros</a></p>{% endfor %}</div>
+  <div class="grid">{% for post in posts %}{% if active == "home" and not query and not category and page.number == 1 and forloop.first %}{% else %}{% include "article_card.html" %}{% endif %}{% empty %}<p class="empty">Nenhum artigo encontrado. <a href="{{ clear_url }}">Limpar filtros</a></p>{% endfor %}</div>
   {% if page.has_other_pages %}
   <nav class="pagination" aria-label="Paginação de artigos">
     {% if page.has_previous %}<a href="{% querystring page=page.previous_page_number %}">← Anterior</a>{% endif %}
