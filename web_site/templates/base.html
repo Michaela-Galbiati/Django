@@ -1,3 +1,26 @@
 {% load static %}
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Editorial: projeto demonstrativo de gestão de conteúdo com Django."><title>{% block title %}Editorial{% endblock %}</title><link rel="stylesheet" href="{% static 'editorial/site.css' %}"></head>
-<body><a class="skip" href="#conteudo">Pular para o conteúdo</a><header class="header"><div class="wrap bar"><a class="brand" href="{% url 'home' %}"><span class="mark">E.</span> editorial<span class="dot">.</span></a><nav><a href="{% url 'home' %}">Artigos</a>{% if not demo %}<a href="/admin/">Administração</a>{% endif %}</nav><span class="badge">{% if demo %}DEMO · LEITURA{% else %}LOCAL · CMS{% endif %}</span></div></header><main id="conteudo" class="wrap">{% block content %}{% endblock %}</main><footer><div class="wrap bar"><span>Editorial · Projeto demonstrativo</span><span>Django · Python · Michaela Galbiati</span></div></footer></body></html>
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Editorial: projeto demonstrativo de gestão de conteúdo com Django.">
+  <title>{% block title %}Editorial{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'editorial/site.css' %}">
+</head>
+<body>
+<a class="skip" href="#conteudo">Pular para o conteúdo</a>
+<header class="header"><div class="wrap bar">
+  <a class="brand" href="{% url 'home' %}"><span class="mark">E.</span> editorial<span class="dot">.</span></a>
+  <nav aria-label="Navegação principal">
+    <a href="{% url 'home' %}" {% if active == 'home' %}aria-current="page"{% endif %}>Início</a>
+    <a href="{% url 'articles' %}" {% if active == 'articles' %}aria-current="page"{% endif %}>Artigos</a>
+    <a href="{% url 'categories' %}" {% if active == 'categories' %}aria-current="page"{% endif %}>Categorias</a>
+    <a href="{% url 'archive' %}" {% if active == 'archive' %}aria-current="page"{% endif %}>Arquivo</a>
+    {% if not demo %}<a href="/admin/">Administração</a>{% endif %}
+  </nav>
+  <span class="badge">{% if demo %}DEMO · LEITURA{% else %}LOCAL · CMS{% endif %}</span>
+</div></header>
+<main id="conteudo" class="wrap">{% block content %}{% endblock %}</main>
+<footer><div class="wrap bar"><span>Editorial · Projeto demonstrativo</span><span>Django · Python · Michaela Galbiati</span></div></footer>
+</body></html>

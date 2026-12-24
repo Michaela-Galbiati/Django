@@ -1,6 +1,33 @@
 {% extends "base.html" %}
+{% block title %}{{ title }} | Editorial{% endblock %}
 {% block content %}
-<section class="hero"><p class="eyebrow">CADERNO DIGITAL / TECNOLOGIA</p><h1>Ideias em <em>evolução.</em></h1><p>Leituras curtas sobre engenharia, qualidade e produto. Uma experiência editorial construída com Django.</p>{% if demo %}<span class="note">Conteúdo fictício · demonstração somente leitura</span>{% endif %}</section>
-<section aria-labelledby="articles"><div class="sectionhead"><div><p class="eyebrow">EXPLORAR</p><h2 id="articles">Artigos</h2></div><form class="filters" method="get"><div><label for="q">Buscar</label><input id="q" name="q" value="{{ query }}" placeholder="Título ou resumo" maxlength="100"></div><div><label for="categoria">Categoria</label><select name="categoria" id="categoria"><option value="">Todas</option>{% for item in categories %}<option {% if item == category %}selected{% endif %}>{{ item }}</option>{% endfor %}</select></div><button type="submit">Filtrar</button></form></div>
-<div class="grid">{% for post in posts %}<article class="card"><p class="tag">{{ post.category }}</p><h3><a href="{% url 'detail' post.pk %}">{{ post.title }}</a></h3><p>{{ post.resumo }}</p><div class="cardfoot"><time datetime="{{ post.created_at|date:'Y-m-d' }}">{{ post.created_at|date:'d/m/Y' }}</time><a href="{% url 'detail' post.pk %}" aria-label="Ler {{ post.title }}">Ler artigo →</a></div></article>{% empty %}<p class="empty">Nenhum artigo encontrado. <a href="{% url 'home' %}">Limpar filtros</a></p>{% endfor %}</div></section>
+<section class="hero {% if active != 'home' %}compact{% endif %}">
+  <p class="eyebrow">CADERNO DIGITAL / {% if active == 'home' %}TECNOLOGIA{% elif active == 'archive' %}ARQUIVO{% elif active == 'categories' %}CATEGORIAS{% else %}ACERVO{% endif %}</p>
+  {% if active == 'home' %}<h1>Ideias em <em>evolução.</em></h1>{% else %}<h1>{{ title }}</h1>{% endif %}
+  <p>{{ subtitle }}</p>
+  {% if demo %}<span class="note">Conteúdo fictício · demonstração somente leitura</span>{% endif %}
+</section>
+{% if active == 'home' %}
+<section class="explore" aria-label="Explorar o editorial">
+  <a href="{% url 'articles' %}"><span class="eyebrow">01 / ACERVO</span><strong>Todos os artigos →</strong><span>Leituras e busca por assunto</span></a>
+  <a href="{% url 'categories' %}"><span class="eyebrow">02 / TEMAS</span><strong>Categorias →</strong><span>Engenharia, qualidade e produto</span></a>
+  <a href="{% url 'archive' %}"><span class="eyebrow">03 / TEMPO</span><strong>Arquivo →</strong><span>Publicações por mês e ano</span></a>
+</section>
+{% endif %}
+<section aria-labelledby="articles">
+  <div class="sectionhead"><div><p class="eyebrow">EXPLORAR</p><h2 id="articles">{% if active == 'home' %}Últimas publicações{% else %}Publicações{% endif %}</h2></div>
+  <form class="filters" method="get">
+    <div><label for="q">Buscar</label><input id="q" name="q" value="{{ query }}" placeholder="Título ou resumo" maxlength="100"></div>
+    {% if not fixed_category %}<div><label for="categoria">Categoria</label><select name="categoria" id="categoria"><option value="">Todas</option>{% for item in categories %}<option value="{{ item.category }}" {% if item.category == category %}selected{% endif %}>{{ item.category }}</option>{% endfor %}</select></div>{% endif %}
+    <button type="submit">Filtrar</button>
+  </form></div>
+  <p class="result-count">{{ page.paginator.count }} {% if page.paginator.count == 1 %}publicação encontrada{% else %}publicações encontradas{% endif %}{% if query or category %} · <a href="{{ clear_url }}">Limpar filtros</a>{% endif %}</p>
+  <div class="grid">{% for post in posts %}{% include "article_card.html" %}{% empty %}<p class="empty">Nenhum artigo encontrado. <a href="{{ clear_url }}">Limpar filtros</a></p>{% endfor %}</div>
+  {% if page.has_other_pages %}
+  <nav class="pagination" aria-label="Paginação de artigos">
+    {% if page.has_previous %}<a href="{% querystring page=page.previous_page_number %}">← Anterior</a>{% endif %}
+    <span>Página {{ page.number }} de {{ page.paginator.num_pages }}</span>
+    {% if page.has_next %}<a href="{% querystring page=page.next_page_number %}">Próxima →</a>{% endif %}
+  </nav>{% endif %}
+</section>
 {% endblock %}

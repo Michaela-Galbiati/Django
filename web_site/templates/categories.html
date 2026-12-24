@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Categorias | Editorial{% endblock %}
+{% block content %}
+<section class="hero compact"><p class="eyebrow">CADERNO DIGITAL / TEMAS</p><h1>Categorias</h1><p>Escolha um assunto para explorar as publicações do acervo.</p></section>
+<div class="grid directory">{% for item in categories %}
+<article class="card"><p class="eyebrow">COLEÇÃO TEMÁTICA</p><h2><a href="{% url 'category_detail' item.category %}">{{ item.category }}</a></h2><p>{{ item.total }} {% if item.total == 1 %}artigo publicado{% else %}artigos publicados{% endif %}</p><a href="{% url 'category_detail' item.category %}">Explorar {{ item.category }} →</a></article>
+{% empty %}<p class="empty">Ainda não há categorias com artigos publicados.</p>{% endfor %}</div>
+{% endblock %}

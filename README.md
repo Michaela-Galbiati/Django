@@ -1,6 +1,6 @@
 # Editorial | Django CMS
 
-Case educacional de Michaela Galbiati. Evolução de um pequeno projeto Django com modelo `Post` para uma experiência editorial: catálogo público, busca por título e resumo, filtro de categoria e leitura de artigos. O painel administrativo local permite criar, editar, publicar e remover conteúdo.
+Case educacional de Michaela Galbiati. Evolução de um pequeno projeto Django com modelo `Post` para uma experiência editorial: catálogo paginado, busca por título e resumo, páginas de categorias, arquivo por ano/mês e leitura de artigos com recomendações relacionadas. O painel administrativo local permite criar, editar, publicar e remover conteúdo.
 
 ## Dois modos, dois propósitos
 
@@ -8,7 +8,7 @@ Case educacional de Michaela Galbiati. Evolução de um pequeno projeto Django c
 |---|---|
 | Django ORM + SQLite novo | Django WSGI, conteúdo sintético em memória |
 | Admin autenticado e CRUD | Somente leitura; sem admin, upload ou gravações |
-| Dados de teste gerados por seed | Três artigos fictícios incorporados no código |
+| Dados de teste gerados por seed | Doze artigos fictícios incorporados no código |
 
 A demo não representa um CMS persistente em produção. Nenhum registro antigo é usado; os artefatos gerados, mídia, SQLite anterior e chave anterior não fazem parte da nova árvore. A migração inicial manteve o esquema de texto sem CKEditor; uma nova migração acrescenta conteúdo, categoria e publicação. Este roteiro usa exclusivamente um banco novo de demonstração, não o banco histórico.
 
@@ -31,7 +31,17 @@ python manage.py runserver
 - Site: http://127.0.0.1:8000/
 - Admin: http://127.0.0.1:8000/admin/
 
-Crie a senha do administrador no próprio terminal; não há credencial administrativa no projeto. A seed não apaga registros, e cria apenas artigos fictícios.
+Crie a senha do administrador no próprio terminal; não há credencial administrativa no projeto. A seed não apaga registros e cria apenas artigos fictícios, preservando as datas originais das amostras novas; artigos já existentes não são sobrescritos.
+
+### Rotas públicas (ambos os modos)
+
+- `/`: página inicial e últimas publicações com busca;
+- `/artigos/`: catálogo completo, seis artigos por página, filtros preservados na paginação;
+- `/categorias/`: diretório de categorias com contagens; `/categorias/Engenharia/` lista a coleção correspondente;
+- `/arquivo/`: períodos com publicações, agrupados por ano e mês; `/arquivo/2025/` e `/arquivo/2025/12/` são exemplos;
+- `/artigos/1/`: leitura, tempo aproximado, data e até três artigos relacionados (ID de exemplo da demo).
+
+Somente artigos publicados são visíveis em cada rota. Categorias e períodos sem publicações retornam 404. Todas as rotas públicas aceitam somente GET/HEAD. Esta expansão não exige novas migrações nem alterações no esquema do banco.
 
 ## Verificação
 
@@ -49,6 +59,6 @@ No Windows PowerShell, use `$env:EDITORIAL_DEMO="1"` antes dos comandos e remova
 
 A Vercel detecta Django por `manage.py` e o ponto de entrada WSGI. Configure o diretório raiz `web_site`, Python 3.12, `EDITORIAL_DEMO=1` e opcionalmente `DJANGO_SECRET_KEY` com valor aleatório e privado. Em Vercel a demo é sempre somente leitura, inclusive sem a primeira variável. O catálogo é servido por Django, os estilos são coletados via `STATIC_ROOT` e nenhuma integração de banco é necessária. Não execute migrações ou seed na hospedagem. O uso está sujeito aos limites e condições do provedor, e não há garantia de disponibilidade ou gratuidade permanente.
 
-Valide a página inicial, a busca, o detalhe, os estilos e o bloqueio de /admin/ no ambiente publicado antes de divulgar.
+Valide a página inicial, o catálogo e sua paginação, categorias, arquivo, busca, os artigos relacionados, os estilos e o bloqueio de /admin/ no ambiente publicado antes de divulgar.
 
 **Autoria:** Michaela Galbiati · MIT
