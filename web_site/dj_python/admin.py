@@ -1,6 +1,12 @@
 from django.contrib import admin
-from dj_python.models import Post
+from .models import Post
 
-admin.site.register(Post)
 
-# Register your models here.
+@admin.register(Post)
+class PostAdmin(admin.ModelAdmin):
+    list_display = ("title", "category", "author", "created_at", "published")
+    list_filter = ("published", "category")
+    search_fields = ("title", "resumo")
+    list_editable = ("published",)
+
+admin.site.site_header = "Editorial | Gestão de conteúdo"

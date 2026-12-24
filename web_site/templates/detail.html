@@ -1,0 +1,3 @@
+{% extends "base.html" %}
+{% block title %}{{ post.title }} | Editorial{% endblock %}
+{% block content %}<article class="reading"><a class="back" href="{% url 'home' %}">← Todos os artigos</a><p class="eyebrow">{{ post.category }}</p><h1>{{ post.title }}</h1><p class="lead">{{ post.resumo }}</p><p class="metadata">{{ post.author }} · <time datetime="{{ post.created_at|date:'Y-m-d' }}">{{ post.created_at|date:'d/m/Y' }}</time></p><div class="bodycopy">{{ post.content|linebreaks }}</div></article>{% endblock %}
