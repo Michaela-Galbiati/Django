@@ -1,0 +1,5 @@
+<article class="card">
+  <p class="tag">{% if post.category %}<a href="{% url 'category_detail' post.category %}">{{ post.category }}</a>{% endif %}</p>
+  <h3><a href="{% url 'detail' post.pk %}">{{ post.title }}</a></h3><p>{{ post.resumo }}</p>
+  <div class="cardfoot"><time datetime="{{ post.created_at|date:'Y-m-d' }}">{{ post.created_at|date:'d/m/Y' }}</time><a href="{% url 'detail' post.pk %}" aria-label="Ler {{ post.title }}">Ler artigo →</a></div>
+</article>

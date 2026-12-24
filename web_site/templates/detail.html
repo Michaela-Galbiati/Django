@@ -1,3 +1,16 @@
 {% extends "base.html" %}
 {% block title %}{{ post.title }} | Editorial{% endblock %}
-{% block content %}<article class="reading"><a class="back" href="{% url 'home' %}">← Todos os artigos</a><p class="eyebrow">{{ post.category }}</p><h1>{{ post.title }}</h1><p class="lead">{{ post.resumo }}</p><p class="metadata">{{ post.author }} · <time datetime="{{ post.created_at|date:'Y-m-d' }}">{{ post.created_at|date:'d/m/Y' }}</time></p><div class="bodycopy">{{ post.content|linebreaks }}</div></article>{% endblock %}
+{% block content %}
+<article class="reading">
+  <a class="back" href="{% url 'articles' %}">← Todos os artigos</a>
+  <p class="eyebrow">{% if post.category %}<a href="{% url 'category_detail' post.category %}">{{ post.category }}</a>{% endif %}</p>
+  <h1>{{ post.title }}</h1><p class="lead">{{ post.resumo }}</p>
+  <p class="metadata">{{ post.author }} · <time datetime="{{ post.created_at|date:'Y-m-d' }}">{{ post.created_at|date:'d/m/Y' }}</time> · {{ minutes }} min de leitura</p>
+  <div class="bodycopy">{{ post.content|linebreaks }}</div>
+  <p class="metadata">Publicado em <a href="{% url 'archive_month' post.created_at.year post.created_at.month %}">{{ post.created_at|date:'m/Y' }}</a></p>
+</article>
+{% if related %}<section class="related" aria-labelledby="related-title">
+  <p class="eyebrow">CONTINUE A LEITURA</p><h2 id="related-title">Artigos relacionados</h2>
+  <div class="grid">{% for post in related %}{% include "article_card.html" %}{% endfor %}</div>
+</section>{% endif %}
+{% endblock %}

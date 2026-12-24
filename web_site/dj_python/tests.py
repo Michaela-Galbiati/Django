@@ -54,3 +54,80 @@ class HostedTests(SimpleTestCase):
         self.assertEqual(self.client.get("/admin/").status_code, 404)
         self.assertEqual(self.client.post("/").status_code, 405)
         self.assertEqual(self.client.post("/artigos/1/").status_code, 405)
+
+
+@skipIf(settings.DEMO_MODE, "Local ORM mode only")
+class ExpandedEditorialTests(TestCase):
+    def setUp(self):
+        from datetime import date
+        self.author = get_user_model().objects.create_user("editor")
+        self.posts = [Post.objects.create(title=f"Publicação {i}", resumo="Conteúdo exemplo",
+                      content="Texto de exemplo", author=self.author, published=True,
+                      category="Engenharia" if i < 7 else "Produto") for i in range(9)]
+        Post.objects.filter(pk__in=[p.pk for p in self.posts]).update(created_at=date(2025, 12, 1))
+        self.draft = Post.objects.create(title="Rascunho de engenharia", resumo="restrito",
+                     content="teste", author=self.author, category="Engenharia")
+
+    def test_directory_and_page_navigation(self):
+        self.assertContains(self.client.get("/categorias/"), "Engenharia")
+        category = reverse("category_detail", args=["Engenharia"])
+        response = self.client.get(category, {"q": "Conteúdo"})
+        self.assertContains(response, "7 publicações encontradas")
+        self.assertContains(response, "q=Conte%C3%BAdo&amp;page=2")
+        self.assertContains(self.client.get(category, {"q": "Conteúdo", "page": 2}), "Publicação 0")
+        self.assertEqual(self.client.get(reverse("category_detail", args=["Ausente"])).status_code, 404)
+        self.assertNotContains(response, self.draft.title)
+
+    def test_archive_and_related_exclude_draft(self):
+        self.assertContains(self.client.get("/arquivo/"), "2025")
+        self.assertContains(self.client.get("/arquivo/2025/12/"), "9 publicações encontradas")
+        self.assertEqual(self.client.get("/arquivo/2025/13/").status_code, 404)
+        self.assertEqual(self.client.get("/arquivo/2024/").status_code, 404)
+        detail = self.client.get(reverse("detail", args=[self.posts[0].pk]))
+        self.assertContains(detail, "Artigos relacionados")
+        self.assertContains(detail, "1 min de leitura")
+        self.assertEqual(len(detail.context["related"]), 3)
+        self.assertNotIn(self.posts[0], detail.context["related"])
+        self.assertNotContains(detail, self.draft.title)
+
+    def test_read_only_public_routes(self):
+        for path in ["/artigos/", "/categorias/", "/categorias/Engenharia/", "/arquivo/", "/arquivo/2025/", "/arquivo/2025/12/"]:
+            self.assertEqual(self.client.post(path).status_code, 405)
+
+
+@skipUnless(settings.DEMO_MODE, "Hosted mode only")
+class ExpandedHostedTests(SimpleTestCase):
+    def test_directory_and_filter_pagination(self):
+        self.assertContains(self.client.get("/categorias/"), "Engenharia")
+        self.assertContains(self.client.get("/categorias/Engenharia/"), "5 publicações encontradas")
+        self.assertEqual(self.client.get("/categorias/Ausente/").status_code, 404)
+        first = self.client.get("/artigos/")
+        self.assertContains(first, "12 publicações encontradas")
+        self.assertContains(first, "Página 1 de 2")
+        self.assertContains(first, "?page=2")
+        second = self.client.get("/artigos/", {"page": 2})
+        self.assertContains(second, "Indicadores com significado")
+        self.assertNotContains(second, "Arquitetura que começa simples")
+        self.assertContains(self.client.get("/artigos/", {"page": 99}), "Página 2 de 2")
+        self.assertContains(self.client.get("/artigos/", {"page": "inválida"}), "Página 1 de 2")
+        self.assertContains(self.client.get("/artigos/", {"q": "inexistente"}), "Nenhum artigo encontrado")
+
+    def test_archive_and_related(self):
+        archive = self.client.get("/arquivo/")
+        self.assertContains(archive, "2026")
+        self.assertContains(archive, "2025")
+        self.assertContains(archive, "Janeiro")
+        self.assertContains(self.client.get("/arquivo/2026/1/"), "3 publicações encontradas")
+        self.assertContains(self.client.get("/arquivo/2025/"), "9 publicações encontradas")
+        for path in ["/arquivo/2026/13/", "/arquivo/2026/0/", "/arquivo/0/", "/arquivo/9999/"]:
+            self.assertEqual(self.client.get(path).status_code, 404)
+        detail = self.client.get("/artigos/1/")
+        self.assertContains(detail, "Artigos relacionados")
+        self.assertContains(detail, "Contratos de API que evoluem")
+        self.assertNotContains(detail, "Testes que explicam o produto")
+        self.assertEqual(len(detail.context["related"]), 3)
+        self.assertNotIn(1, [post["pk"] for post in detail.context["related"]])
+
+    def test_new_public_routes_read_only(self):
+        for path in ["/artigos/", "/categorias/", "/categorias/Engenharia/", "/arquivo/", "/arquivo/2025/", "/arquivo/2025/12/"]:
+            self.assertEqual(self.client.post(path).status_code, 405)

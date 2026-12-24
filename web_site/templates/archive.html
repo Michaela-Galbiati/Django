@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Arquivo | Editorial{% endblock %}
+{% block content %}
+<section class="hero compact"><p class="eyebrow">CADERNO DIGITAL / TEMPO</p><h1>Arquivo editorial</h1><p>Volte no tempo e encontre artigos publicados em cada mês.</p></section>
+<div class="archive-list">
+{% for year in years %}
+<section class="archive-year"><div><h2><a href="{% url 'archive_year' year.year %}">{{ year.year }}</a></h2><p>{{ year.total }} artigos · <a href="{% url 'archive_year' year.year %}">ver ano completo →</a></p></div>
+<ul>{% for month in year.months %}<li><a href="{% url 'archive_month' year.year month.month %}">{{ month.name }}</a><span>{{ month.total }} {% if month.total == 1 %}artigo{% else %}artigos{% endif %}</span></li>{% endfor %}</ul></section>
+{% empty %}<p class="empty">Ainda não há artigos no arquivo.</p>{% endfor %}
+</div>
+{% endblock %}

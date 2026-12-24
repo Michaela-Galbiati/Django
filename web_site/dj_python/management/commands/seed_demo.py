@@ -18,8 +18,10 @@ class Command(BaseCommand):
             author.set_unusable_password()
             author.save()
         for source in POSTS:
-            Post.objects.get_or_create(title=source["title"], author=author, defaults={
+            post, created = Post.objects.get_or_create(title=source["title"], author=author, defaults={
                 "resumo": source["resumo"], "content": source["content"],
                 "category": source["category"], "published": True,
             })
+            if created:
+                Post.objects.filter(pk=post.pk).update(created_at=source["created_at"])
         self.stdout.write(self.style.SUCCESS("Artigos fictícios disponíveis."))
