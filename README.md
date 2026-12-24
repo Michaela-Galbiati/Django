@@ -1,0 +1,54 @@
+# Editorial | Django CMS
+
+Case educacional de Michaela Galbiati. Evolução de um pequeno projeto Django com modelo `Post` para uma experiência editorial: catálogo público, busca por título e resumo, filtro de categoria e leitura de artigos. O painel administrativo local permite criar, editar, publicar e remover conteúdo.
+
+## Dois modos, dois propósitos
+
+| Local | Demo hospedada |
+|---|---|
+| Django ORM + SQLite novo | Django WSGI, conteúdo sintético em memória |
+| Admin autenticado e CRUD | Somente leitura; sem admin, upload ou gravações |
+| Dados de teste gerados por seed | Três artigos fictícios incorporados no código |
+
+A demo não representa um CMS persistente em produção. Nenhum registro antigo é usado; os artefatos gerados, mídia, SQLite anterior e chave anterior não fazem parte da nova árvore. A migração inicial manteve o esquema de texto sem CKEditor; uma nova migração acrescenta conteúdo, categoria e publicação. Este roteiro usa exclusivamente um banco novo de demonstração, não o banco histórico.
+
+## Executar localmente
+
+Python 3.12, em um terminal:
+
+```bash
+cd web_site
+python -m venv .venv
+# Linux/macOS: source .venv/bin/activate
+# Windows PowerShell: .venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python manage.py migrate
+python manage.py seed_demo
+python manage.py createsuperuser
+python manage.py runserver
+```
+
+- Site: http://127.0.0.1:8000/
+- Admin: http://127.0.0.1:8000/admin/
+
+Crie a senha do administrador no próprio terminal; não há credencial administrativa no projeto. A seed não apaga registros, e cria apenas artigos fictícios.
+
+## Verificação
+
+```bash
+python manage.py check
+python manage.py makemigrations --check --dry-run
+python manage.py test
+EDITORIAL_DEMO=1 python manage.py test
+EDITORIAL_DEMO=1 python manage.py collectstatic --noinput
+```
+
+No Windows PowerShell, use `$env:EDITORIAL_DEMO="1"` antes dos comandos e remova a variável ao retornar ao modo local.
+
+## Hospedagem de demonstração
+
+A Vercel detecta Django por `manage.py` e o ponto de entrada WSGI. Configure o diretório raiz `web_site`, Python 3.12, `EDITORIAL_DEMO=1` e opcionalmente `DJANGO_SECRET_KEY` com valor aleatório e privado. Em Vercel a demo é sempre somente leitura, inclusive sem a primeira variável. O catálogo é servido por Django, os estilos são coletados via `STATIC_ROOT` e nenhuma integração de banco é necessária. Não execute migrações ou seed na hospedagem. O uso está sujeito aos limites e condições do provedor, e não há garantia de disponibilidade ou gratuidade permanente.
+
+Valide a página inicial, a busca, o detalhe, os estilos e o bloqueio de /admin/ no ambiente publicado antes de divulgar.
+
+**Autoria:** Michaela Galbiati · MIT

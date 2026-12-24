@@ -1,19 +1,6 @@
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tamandaré Technology</title>
-    <link rel="stylesheet" href="../media/style.css">
-    <link rel="shortcut icon" href="../media/favicon.ico" type="image/x-icon">
-</head>
-<body>
-    <head style="background-color: black;">
-        <div id="title">
-            <h1>Olá, Mundo!</h1>
-        </div>
-    </head>
-    <h2>Oi</h2>
-</body>
-</html>
+{% extends "base.html" %}
+{% block content %}
+<section class="hero"><p class="eyebrow">CADERNO DIGITAL / TECNOLOGIA</p><h1>Ideias em <em>evolução.</em></h1><p>Leituras curtas sobre engenharia, qualidade e produto. Uma experiência editorial construída com Django.</p>{% if demo %}<span class="note">Conteúdo fictício · demonstração somente leitura</span>{% endif %}</section>
+<section aria-labelledby="articles"><div class="sectionhead"><div><p class="eyebrow">EXPLORAR</p><h2 id="articles">Artigos</h2></div><form class="filters" method="get"><div><label for="q">Buscar</label><input id="q" name="q" value="{{ query }}" placeholder="Título ou resumo" maxlength="100"></div><div><label for="categoria">Categoria</label><select name="categoria" id="categoria"><option value="">Todas</option>{% for item in categories %}<option {% if item == category %}selected{% endif %}>{{ item }}</option>{% endfor %}</select></div><button type="submit">Filtrar</button></form></div>
+<div class="grid">{% for post in posts %}<article class="card"><p class="tag">{{ post.category }}</p><h3><a href="{% url 'detail' post.pk %}">{{ post.title }}</a></h3><p>{{ post.resumo }}</p><div class="cardfoot"><time datetime="{{ post.created_at|date:'Y-m-d' }}">{{ post.created_at|date:'d/m/Y' }}</time><a href="{% url 'detail' post.pk %}" aria-label="Ler {{ post.title }}">Ler artigo →</a></div></article>{% empty %}<p class="empty">Nenhum artigo encontrado. <a href="{% url 'home' %}">Limpar filtros</a></p>{% endfor %}</div></section>
+{% endblock %}
