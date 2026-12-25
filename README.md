@@ -62,3 +62,18 @@ A Vercel detecta Django por `manage.py` e o ponto de entrada WSGI. Configure o d
 Valide a página inicial, o catálogo e sua paginação, categorias, arquivo, busca, os artigos relacionados, os estilos e o bloqueio de /admin/ no ambiente publicado antes de divulgar.
 
 **Autoria:** Michaela Galbiati · MIT
+
+
+## Edição visual em vermelho
+
+Revista editorial com carrossel de três matérias (sem reprodução automática, com
+setas, seleção direta, navegação de teclado e gesto de deslizar), animações de
+tipografia e leitura com barra de progresso. O site mantém o conteúdo legível
+sem JavaScript e respeita preferências de movimento reduzido. As doze ilustrações
+conceituais SVG são originais deste projeto; não representam dados ou telas de
+clientes. O catálogo público incorpora referências primárias e três citações
+breves atribuídas, com traduções identificadas. O CMS local continua aceitando
+conteúdo próprio e não atribui citações por IDs de registros locais.
+
+Para regenerar as ilustrações, execute `python scripts/create_editorial_art.py`
+na raiz do repositório. Não há novas dependências de execução ou migrações.

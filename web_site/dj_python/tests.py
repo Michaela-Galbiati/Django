@@ -131,3 +131,26 @@ class ExpandedHostedTests(SimpleTestCase):
     def test_new_public_routes_read_only(self):
         for path in ["/artigos/", "/categorias/", "/categorias/Engenharia/", "/arquivo/", "/arquivo/2025/", "/arquivo/2025/12/"]:
             self.assertEqual(self.client.post(path).status_code, 405)
+
+
+@skipUnless(settings.DEMO_MODE, "Hosted mode only")
+class RedEditionTests(SimpleTestCase):
+    def test_carousel_and_collection(self):
+        response = self.client.get("/")
+        self.assertContains(response, "data-slide", count=3)
+        self.assertContains(response, "Próximo destaque")
+        self.assertContains(response, "PEP 20")
+        self.assertContains(response, "static/editorial/site.js")
+
+    def test_all_articles_have_original_art_and_source(self):
+        from .demo import POSTS
+        from django.contrib.staticfiles import finders
+        for post in POSTS:
+            with self.subTest(pk=post["pk"]):
+                response = self.client.get(reverse("detail", args=[post["pk"]]))
+                self.assertContains(response, post["source_url"])
+                self.assertContains(response, post["art_alt"])
+                self.assertContains(response, post["art"])
+                self.assertTrue(finders.find(post["art"]))
+                if post["quote"]:
+                    self.assertContains(response, post["quote"])
