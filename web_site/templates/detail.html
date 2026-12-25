@@ -1,12 +1,23 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}{{ post.title }} | Editorial{% endblock %}
 {% block content %}
+<div class="reading-progress" aria-hidden="true"></div>
 <article class="reading">
   <a class="back" href="{% url 'articles' %}">← Todos os artigos</a>
   <p class="eyebrow">{% if post.category %}<a href="{% url 'category_detail' post.category %}">{{ post.category }}</a>{% endif %}</p>
-  <h1>{{ post.title }}</h1><p class="lead">{{ post.resumo }}</p>
+  <h1 class="type-title"><span>{{ post.title }}</span></h1><p class="lead">{{ post.resumo }}</p>
   <p class="metadata">{{ post.author }} · <time datetime="{{ post.created_at|date:'Y-m-d' }}">{{ post.created_at|date:'d/m/Y' }}</time> · {{ minutes }} min de leitura</p>
+  {% if demo and post.art %}<figure class="article-figure"><img src="{% static post.art %}" alt="{{ post.art_alt }}" width="960" height="600"><figcaption>Ilustração conceitual original · Editorial</figcaption></figure>{% endif %}
   <div class="bodycopy">{{ post.content|linebreaks }}</div>
+  {% if demo and post.source_url %}
+  <aside class="source-note reveal">
+    <p class="eyebrow">LEITURA DE REFERÊNCIA</p>
+    {% if post.quote %}<blockquote lang="{% if post.quote_translation %}en{% else %}pt-BR{% endif %}">“{{ post.quote }}”</blockquote>{% if post.quote_translation %}<p class="translation">Tradução editorial: {{ post.quote_translation }}</p>{% endif %}{% endif %}
+    <p><a href="{{ post.source_url }}">{{ post.source_name }} ↗</a></p>
+    <p class="source-disclaimer">Texto educativo de demonstração, com exemplos hipotéticos e fonte primária para aprofundamento.</p>
+  </aside>
+  {% endif %}
   <p class="metadata">Publicado em <a href="{% url 'archive_month' post.created_at.year post.created_at.month %}">{{ post.created_at|date:'m/Y' }}</a></p>
 </article>
 {% if related %}<section class="related" aria-labelledby="related-title">

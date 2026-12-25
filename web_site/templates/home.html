@@ -1,25 +1,33 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}{{ title }} | Editorial{% endblock %}
 {% block content %}
 <section class="hero {% if active != 'home' %}compact{% endif %}">
   <p class="eyebrow">CADERNO DIGITAL / {% if active == 'home' %}TECNOLOGIA{% elif active == 'archive' %}ARQUIVO{% elif active == 'categories' %}CATEGORIAS{% else %}ACERVO{% endif %}</p>
-  {% if active == 'home' %}<h1>Ideias em <em>evolução.</em></h1>{% else %}<h1>{{ title }}</h1>{% endif %}
-  <p>{{ subtitle }}</p>
-  {% if demo %}<span class="note">Conteúdo fictício · demonstração somente leitura</span>{% endif %}
+  {% if active == 'home' %}<h1 class="type-title"><span>Ideias em</span> <em>evolução.</em></h1>{% else %}<h1 class="type-title"><span>{{ title }}</span></h1>{% endif %}
+  <div class="hero-intro"><p>{{ subtitle }}</p>{% if demo %}<span class="note">Edição demonstrativa · somente leitura</span>{% endif %}</div>
 </section>
 {% if active == 'home' and not query and not category and page.number == 1 and posts %}
 <section class="frontpage" aria-label="Destaques desta edição">
-  {% with lead=posts.0 %}
-  <article class="feature">
-    <div class="feature-art" aria-hidden="true"><span class="feature-number">01</span><span class="art-line"></span><span class="art-swatch"></span><span class="art-text">CONHECIMENTO<br>EM CONSTRUÇÃO</span></div>
-    <div class="feature-copy"><p class="eyebrow">EM DESTAQUE / {{ lead.category }}</p><h2><a href="{% url 'detail' lead.pk %}">{{ lead.title }}</a></h2><p>{{ lead.resumo }}</p><div class="feature-bottom"><time datetime="{{ lead.created_at|date:'Y-m-d' }}">{{ lead.created_at|date:'d/m/Y' }}</time><a href="{% url 'detail' lead.pk %}">Leia a matéria →</a></div></div>
-  </article>{% endwith %}
-  <aside class="issue-index"><p class="eyebrow">ÍNDICE DA EDIÇÃO</p><h2>O que <br>explorar.</h2><ol>
+  <div class="carousel" data-carousel role="region" aria-roledescription="carrossel" aria-label="Seleção editorial">
+    <div class="carousel-header"><p class="eyebrow"><span class="dot"></span> DESTAQUES DA EDIÇÃO</p><div class="carousel-controls" hidden><span data-position aria-live="polite">01 / {{ posts|slice:':3'|length|stringformat:'02d' }}</span><button data-prev type="button" aria-label="Destaque anterior">←</button><button data-next type="button" aria-label="Próximo destaque">→</button></div></div>
+    <div class="carousel-track" tabindex="0" aria-label="Destaques. Use as setas ou deslize horizontalmente.">
+    {% for lead in posts|slice:":3" %}
+    <article class="feature" data-slide role="group" aria-roledescription="slide" aria-label="{{ forloop.counter }} de {{ posts|slice:':3'|length }}">
+      <div class="feature-art">{% if demo and lead.art %}<img src="{% static lead.art %}" alt="{{ lead.art_alt }}" width="960" height="600" {% if not forloop.first %}loading="lazy"{% endif %}>{% else %}<span class="feature-number">{{ forloop.counter|stringformat:'02d' }}</span><span class="art-line"></span><span class="art-swatch"></span><span class="art-text">CONHECIMENTO<br>EM CONSTRUÇÃO</span>{% endif %}</div>
+      <div class="feature-copy"><p class="eyebrow">{{ lead.category }} / {{ forloop.counter|stringformat:'02d' }}</p><h2><a href="{% url 'detail' lead.pk %}">{{ lead.title }}</a></h2><p>{{ lead.resumo }}</p><div class="feature-bottom"><time datetime="{{ lead.created_at|date:'Y-m-d' }}">{{ lead.created_at|date:'d/m/Y' }}</time><a href="{% url 'detail' lead.pk %}">Leia a matéria <span aria-hidden="true">↗</span></a></div></div>
+    </article>
+    {% endfor %}
+    </div>
+    <div class="carousel-dots" hidden aria-label="Escolher destaque">{% for lead in posts|slice:":3" %}<button type="button" data-to="{{ forloop.counter0 }}" aria-label="Destaque {{ forloop.counter }}: {{ lead.title }}" {% if forloop.first %}aria-current="true"{% endif %}></button>{% endfor %}</div>
+  </div>
+  <aside class="issue-index"><p class="eyebrow">ÍNDICE DA EDIÇÃO</p><h2>Pontos de<br><em>vista.</em></h2><ol>
       {% for item in categories %}<li><a href="{% url 'category_detail' item.category %}">{{ item.category }} <span>{{ item.total|stringformat:"02d" }}</span></a></li>{% endfor %}
       <li><a href="{% url 'archive' %}">Arquivo <span>→</span></a></li>
-    </ol><a class="issue-link" href="{% url 'articles' %}">Acesse o acervo completo →</a>
+    </ol><a class="issue-link" href="{% url 'articles' %}">Acesse o acervo completo ↗</a>
   </aside>
 </section>
+{% if demo %}<aside class="editorial-quote reveal"><span class="quote-symbol" aria-hidden="true">“</span><div><p class="eyebrow">DA NOSSA ESTANTE</p><blockquote>O simples é melhor do que o complexo.</blockquote><p>Tradução editorial de “Simple is better than complex.”<br><a href="https://peps.python.org/pep-0020/">Tim Peters · PEP 20, The Zen of Python ↗</a></p></div></aside>{% endif %}
 {% endif %}
 <section aria-labelledby="articles">
   <div class="sectionhead"><div><p class="eyebrow">EXPLORAR</p><h2 id="articles">{% if active == 'home' %}Últimas publicações{% else %}Publicações{% endif %}</h2></div>
@@ -29,7 +37,7 @@
     <button type="submit">Filtrar</button>
   </form></div>
   <p class="result-count">{{ page.paginator.count }} {% if page.paginator.count == 1 %}publicação encontrada{% else %}publicações encontradas{% endif %}{% if query or category %} · <a href="{{ clear_url }}">Limpar filtros</a>{% endif %}</p>
-  <div class="grid">{% for post in posts %}{% if active == "home" and not query and not category and page.number == 1 and forloop.first %}{% else %}{% include "article_card.html" %}{% endif %}{% empty %}<p class="empty">Nenhum artigo encontrado. <a href="{{ clear_url }}">Limpar filtros</a></p>{% endfor %}</div>
+  <div class="grid">{% for post in posts %}{% include "article_card.html" %}{% empty %}<p class="empty">Nenhum artigo encontrado. <a href="{{ clear_url }}">Limpar filtros</a></p>{% endfor %}</div>
   {% if page.has_other_pages %}
   <nav class="pagination" aria-label="Paginação de artigos">
     {% if page.has_previous %}<a href="{% querystring page=page.previous_page_number %}">← Anterior</a>{% endif %}

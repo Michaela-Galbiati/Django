@@ -15,3 +15,8 @@ POSTS = (
     {'pk': 11, 'title': 'Decisões técnicas documentadas', 'category': 'Engenharia', 'resumo': 'Uma forma leve de registrar contexto, alternativas e consequências.', 'content': 'Uma decisão pode ser registrada em poucas linhas: contexto, opções consideradas, escolha e consequências conhecidas.\n\nInclua as suposições que sustentaram a escolha. Ao revisitar o documento, a equipe poderá entender se o contexto ainda é válido.', 'created_at': date(2025, 10, 23), 'author': 'Equipe editorial fictícia'},
     {'pk': 12, 'title': 'Indicadores com significado', 'category': 'Produto', 'resumo': 'Escolha indicadores que correspondam aos resultados desejados.', 'content': 'Cada indicador deve ter uma definição compreensível, uma origem de dados e uma janela de observação.\n\nObserve tendências junto com contexto qualitativo. Uma métrica isolada raramente explica por que o comportamento mudou.', 'created_at': date(2025, 10, 16), 'author': 'Equipe editorial fictícia'},
 )
+
+
+# Original commentary and primary-source reading suggestions.
+from .editorial import enrich
+POSTS = tuple(enrich(post) for post in POSTS)

@@ -1,4 +1,6 @@
-<article class="card">
+{% load static %}
+<article class="card reveal">
+  {% if demo and post.art %}<a class="card-image" href="{% url 'detail' post.pk %}" tabindex="-1" aria-hidden="true"><img src="{% static post.art %}" alt="" loading="lazy" width="960" height="600"></a>{% endif %}
   <p class="tag">{% if post.category %}<a href="{% url 'category_detail' post.category %}">{{ post.category }}</a>{% endif %}</p>
   <h3><a href="{% url 'detail' post.pk %}">{{ post.title }}</a></h3><p>{{ post.resumo }}</p>
   <div class="cardfoot"><time datetime="{{ post.created_at|date:'Y-m-d' }}">{{ post.created_at|date:'d/m/Y' }}</time><a href="{% url 'detail' post.pk %}" aria-label="Ler {{ post.title }}">Ler artigo →</a></div>
